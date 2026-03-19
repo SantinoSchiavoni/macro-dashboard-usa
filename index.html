@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Macro Strategy Dashboard — Oil Shock &amp; US Economy</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --bg:#ffffff;--bg2:#f5f5f3;--bg3:#efefec;
+  --text:#1a1a18;--text2:#5f5e5a;--text3:#888780;
+  --border:rgba(0,0,0,0.12);--border2:rgba(0,0,0,0.20);
+  --up:#1D9E75;--dn:#E24B4A;--warn:#EF9F27;--info:#378ADD;
+  --r:10px;--rs:6px;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#1c1c1a;--bg2:#242422;--bg3:#2c2c2a;
+    --text:#e8e6de;--text2:#a0a097;--text3:#6e6d68;
+    --border:rgba(255,255,255,0.10);--border2:rgba(255,255,255,0.18);
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg3);color:var(--text);font-size:13px;line-height:1.5}
+.page{max-width:1100px;margin:0 auto;padding:24px 16px}
+.top-bar{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--r);padding:18px 22px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.top-bar h1{font-size:17px;font-weight:600}
+.top-bar .sub{font-size:12px;color:var(--text2);margin-top:2px}
+.blive{background:#FCEBEB;color:#A32D2D;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:600;border:0.5px solid #F09595}
+.nav{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.ntab{padding:7px 16px;font-size:12px;font-weight:500;border:0.5px solid var(--border2);border-radius:20px;cursor:pointer;background:var(--bg);color:var(--text2);transition:all 0.15s}
+.ntab.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.ntab:hover:not(.on){background:var(--bg2)}
+.sec{display:none}.sec.on{display:block}
+.mg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px}
+.mc{background:var(--bg2);border-radius:var(--rs);padding:13px}
+.ml{font-size:11px;color:var(--text2);margin-bottom:5px;letter-spacing:.03em;text-transform:uppercase}
+.mv{font-size:21px;font-weight:600}
+.md{font-size:11px;margin-top:3px}
+.up{color:var(--up)}.dn{color:var(--dn)}.neu{color:var(--text2)}
+.card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--r);padding:16px 18px;margin-bottom:14px}
+.card-title{font-size:13px;font-weight:600;margin-bottom:14px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:640px){.row2{grid-template-columns:1fr}}
+.chart-wrap{position:relative;width:100%}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{font-weight:600;text-align:left;padding:7px 8px;border-bottom:0.5px solid var(--border);color:var(--text2);font-size:11px;text-transform:uppercase;letter-spacing:.03em}
+td{padding:7px 8px;border-bottom:0.5px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bg2)}
+.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600}
+.badge-r{background:#FCEBEB;color:#A32D2D}.badge-g{background:#EAF3DE;color:#3B6D11}.badge-y{background:#FAEEDA;color:#854F0B}
+.abox{border-radius:var(--rs);padding:11px 15px;margin-bottom:12px;font-size:12px;line-height:1.6}
+.ar{background:#FCEBEB;color:#791F1F;border:0.5px solid #F09595}
+.ay{background:#FAEEDA;color:#633806;border:0.5px solid #FAC775}
+.ag{background:#EAF3DE;color:#27500A;border:0.5px solid #C0DD97}
+.ab{background:#E6F1FB;color:#0C447C;border:0.5px solid #85B7EB}
+.slider-row{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.slider-row label{font-size:12px;color:var(--text2);min-width:110px}
+.slider-row input[type=range]{flex:1;accent-color:var(--info)}
+.slider-row span{font-size:14px;font-weight:600;min-width:60px;text-align:right}
+.leg{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:10px;font-size:11px;color:var(--text2)}
+.leg span{display:flex;align-items:center;gap:5px}
+.ld{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:14px}
+.sc{border-radius:var(--rs);padding:11px 13px;border:0.5px solid var(--border);background:var(--bg2)}
+.sc-price{font-size:17px;font-weight:600;margin-bottom:3px}
+.sc-label{font-size:11px;color:var(--text2);margin-bottom:6px}
+.sc-row{display:flex;justify-content:space-between;font-size:11px;padding:2px 0}
+.ig{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.ic{background:var(--bg2);border-radius:var(--rs);padding:12px}
+.in{font-size:12px;font-weight:600;margin-bottom:4px}
+.iv{font-size:18px;font-weight:600;margin-bottom:2px}
+.is{font-size:11px;color:var(--text2)}
+.rb{height:6px;border-radius:3px;background:var(--bg3);margin-top:7px;overflow:hidden}
+.rf{height:100%;border-radius:3px}
+.timeline{padding-left:12px}
+.tli{position:relative;padding:10px 0 10px 20px;border-left:0.5px solid var(--border)}
+.tld{position:absolute;left:-5px;top:14px;width:9px;height:9px;border-radius:50%;border:0.5px solid var(--border2);background:var(--bg)}
+.tld.red{background:var(--dn);border-color:var(--dn)}
+.tld.green{background:var(--up);border-color:var(--up)}
+.tld.yellow{background:var(--warn);border-color:var(--warn)}
+.tly{font-size:11px;font-weight:600;color:var(--text2)}
+.tlt{font-size:13px;font-weight:600;margin:2px 0}
+.tld2{font-size:12px;color:var(--text2);line-height:1.6}
+.footer{text-align:center;font-size:11px;color:var(--text3);margin-top:24px;padding-top:16px;border-top:0.5px solid var(--border)}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="top-bar">
+  <div>
+    <h1>Macro Strategy Dashboard — Oil Shock &amp; US Economy</h1>
+    <div class="sub">Quant Research Desk &nbsp;|&nbsp; Geopolitical Risk Framework &nbsp;|&nbsp; March 2026</div>
+  </div>
+  <span class="blive">REGIME: Geopolitical Oil Shock</span>
+</div>
+
+<div class="nav">
+  <button class="ntab on" onclick="showTab('overview',this)">Overview</button>
+  <button class="ntab" onclick="showTab('correlation',this)">Oil vs Indices</button>
+  <button class="ntab" onclick="showTab('scenarios',this)">Price Scenarios</button>
+  <button class="ntab" onclick="showTab('fed',this)">Fed &amp; Rates</button>
+  <button class="ntab" onclick="showTab('recession',this)">Recession Risk</button>
+  <button class="ntab" onclick="showTab('history',this)">Historical Events</button>
+  <button class="ntab" onclick="showTab('dxy',this)">DXY &amp; Macro</button>
+</div>
+
+<!-- ===== OVERVIEW ===== -->
+<div id="s-overview" class="sec on">
+  <div class="abox ar">
+    <strong>Current Regime:</strong> Geopolitical oil shock + sticky inflation + Fed on hold tras ciclo de suba 2022-2023. Balance sheet en QT activo (~$60B/mes de runoff). Riesgo estanflacionario elevado. Probabilidad de recesión (modelo compuesto): <strong>38%</strong> — horizonte 12 meses.
+  </div>
+  <div class="mg">
+    <div class="mc"><div class="ml">WTI Crude</div><div class="mv">$94.20</div><div class="md dn">+18.4% desde conflicto</div></div>
+    <div class="mc"><div class="ml">S&amp;P 500</div><div class="mv">5,480</div><div class="md dn">-4.2% (30d)</div></div>
+    <div class="mc"><div class="ml">Fed Funds Rate</div><div class="mv">4.25%</div><div class="md neu">On hold — 2 cuts priced '26</div></div>
+    <div class="mc"><div class="ml">DXY Index</div><div class="mv">104.8</div><div class="md up">+2.1% (30d)</div></div>
+    <div class="mc"><div class="ml">Core CPI (YoY)</div><div class="mv">3.4%</div><div class="md dn">Re-acelerando</div></div>
+    <div class="mc"><div class="ml">2s10s Spread</div><div class="mv">+18bps</div><div class="md neu">Apenas desinvertida</div></div>
+    <div class="mc"><div class="ml">10Y Treasury</div><div class="mv">4.52%</div><div class="md dn">+22bps (30d)</div></div>
+    <div class="mc"><div class="ml">Recesión prob.</div><div class="mv" style="color:var(--dn)">38%</div><div class="md dn">Modelo Bloomberg</div></div>
+  </div>
+
+  <div class="row2">
+    <div class="card">
+      <div class="card-title">Postura de la Fed — régimen actual</div>
+      <table>
+        <tr><th>Indicador</th><th>Lectura</th><th>Señal</th></tr>
+        <tr><td>QE / QT</td><td>QT activo ($60B/mo)</td><td><span class="badge badge-y">Tightening</span></td></tr>
+        <tr><td>Dirección de tasas</td><td>Pausa (prev. hiking)</td><td><span class="badge badge-y">On hold</span></td></tr>
+        <tr><td>Tasa real</td><td>+0.85%</td><td><span class="badge badge-y">Mildly tight</span></td></tr>
+        <tr><td>Discount Rate</td><td>4.50%</td><td><span class="badge badge-y">Restrictiva</span></td></tr>
+        <tr><td>Balance sheet</td><td>$7.1T</td><td><span class="badge badge-y">Reduciéndose</span></td></tr>
+      </table>
+      <div style="font-size:11px;color:var(--text2);margin-top:10px">
+        <strong>Nota QT:</strong> La Fed terminó el QE en marzo 2022 e inició QT en junio 2022. Desde junio 2024 desaceleró el ritmo de runoff (de $95B/mes a $60B/mes), pero sigue siendo QT — no QE. El balance bajó de $9T a $7.1T.
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Indicadores de riesgo clave</div>
+      <table>
+        <tr><th>Indicador</th><th>Valor</th><th>Estado</th></tr>
+        <tr><td>VIX</td><td>22.4</td><td><span class="badge badge-y">Elevado</span></td></tr>
+        <tr><td>Credit spreads (IG)</td><td>+112bps</td><td><span class="badge badge-y">Ensanchando</span></td></tr>
+        <tr><td>HY spreads</td><td>+385bps</td><td><span class="badge badge-r">Zona de stress</span></td></tr>
+        <tr><td>Breakeven inflación 5Y</td><td>2.81%</td><td><span class="badge badge-r">Sobre target</span></td></tr>
+        <tr><td>LEI (Conference Bd)</td><td>-0.3% MoM</td><td><span class="badge badge-r">Contrayendo</span></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Canales de transmisión — shock de petróleo a la economía americana</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;font-size:12px">
+      <div style="padding:10px;background:var(--bg2);border-radius:var(--rs)"><strong>Gas prices</strong><br><span style="color:var(--text2)">Cada +$10/bbl suma ~$0.25/gal en la bomba. Golpe directo al consumidor.</span></div>
+      <div style="padding:10px;background:var(--bg2);border-radius:var(--rs)"><strong>PPI → CPI pass-through</strong><br><span style="color:var(--text2)">Energía en PPI lidera CPI por 4-6 semanas. Flete, comida, utilities siguen.</span></div>
+      <div style="padding:10px;background:var(--bg2);border-radius:var(--rs)"><strong>Márgenes corporativos</strong><br><span style="color:var(--text2)">Airlines, transporte, chemicals, plásticos — impacto directo. Márgenes se comprimen.</span></div>
+      <div style="padding:10px;background:var(--bg2);border-radius:var(--rs)"><strong>Dilema Fed</strong><br><span style="color:var(--text2)">Inflación sube, crecimiento baja. No puede bajar tasas. Trampa estanflacionaria.</span></div>
+      <div style="padding:10px;background:var(--bg2);border-radius:var(--rs)"><strong>Confianza del consumidor</strong><br><span style="color:var(--text2)">El precio del gas es el indicador más visible para el ciudadano. Golpea el sentimiento en 4-8 semanas.</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== OIL vs INDICES ===== -->
+<div id="s-correlation" class="sec">
+  <div class="card">
+    <div class="card-title">Correlación histórica: shock de WTI → retornos de índices (promedio episodios históricos)</div>
+    <div class="leg">
+      <span><span class="ld" style="background:#E24B4A"></span>S&amp;P 500</span>
+      <span><span class="ld" style="background:#378ADD"></span>Nasdaq</span>
+      <span><span class="ld" style="background:#1D9E75"></span>Dow Jones</span>
+      <span><span class="ld" style="background:#EF9F27"></span>Russell 2000</span>
+    </div>
+    <div class="chart-wrap" style="height:260px"><canvas id="corrChart"></canvas></div>
+    <div style="font-size:11px;color:var(--text2);margin-top:8px">Promedio de episodios históricos: shock +25% en WTI. Fuente: 1973 OPEC, 1979 Iran, 1990 Gulf War, 2003 Iraq, 2008 spike, 2022 Rusia-Ucrania.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Tabla de correlaciones — variación del WTI vs retornos por índice</div>
+    <div style="overflow-x:auto">
+    <table>
+      <tr><th>Movimiento oil</th><th>Horizonte</th><th>S&amp;P 500</th><th>Nasdaq</th><th>Dow Jones</th><th>Russell 2K</th><th>XLE (Energy)</th></tr>
+      <tr><td>+10% shock</td><td>30 días</td><td class="dn">-2.1%</td><td class="dn">-3.4%</td><td class="dn">-1.6%</td><td class="dn">-2.8%</td><td class="up">+4.2%</td></tr>
+      <tr><td>+10% shock</td><td>90 días</td><td class="dn">-3.8%</td><td class="dn">-5.2%</td><td class="dn">-2.9%</td><td class="dn">-4.1%</td><td class="up">+7.1%</td></tr>
+      <tr><td>+25% shock</td><td>30 días</td><td class="dn">-5.4%</td><td class="dn">-8.1%</td><td class="dn">-4.2%</td><td class="dn">-6.3%</td><td class="up">+9.8%</td></tr>
+      <tr><td>+25% shock</td><td>90 días</td><td class="dn">-9.2%</td><td class="dn">-13.4%</td><td class="dn">-7.8%</td><td class="dn">-10.1%</td><td class="up">+14.3%</td></tr>
+      <tr><td>+50% shock</td><td>30 días</td><td class="dn">-8.7%</td><td class="dn">-12.9%</td><td class="dn">-7.1%</td><td class="dn">-9.8%</td><td class="up">+16.2%</td></tr>
+      <tr><td>+50% shock</td><td>90 días</td><td class="dn">-14.1%</td><td class="dn">-19.3%</td><td class="dn">-12.2%</td><td class="dn">-15.6%</td><td class="up">+22.7%</td></tr>
+    </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Performance por sector durante shocks de petróleo — retorno promedio 90 días</div>
+    <div class="chart-wrap" style="height:300px"><canvas id="sectorChart"></canvas></div>
+  </div>
+</div>
+
+<!-- ===== SCENARIOS ===== -->
+<div id="s-scenarios" class="sec">
+  <div class="card">
+    <div class="card-title">Simulador interactivo — impacto por nivel de WTI</div>
+    <div class="slider-row">
+      <label>WTI target ($/bbl)</label>
+      <input type="range" id="oilSlider" min="70" max="150" step="5" value="95" oninput="updateScenario(this.value)">
+      <span id="oilVal">$95</span>
+    </div>
+    <div id="scenarioCards" class="sg"></div>
+    <div class="chart-wrap" style="height:240px"><canvas id="scenChart"></canvas></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Escenarios por nivel de precio — resumen ejecutivo</div>
+    <div style="overflow-x:auto">
+    <table>
+      <tr><th>WTI</th><th>S&amp;P est. impacto</th><th>Bump inflación</th><th>Respuesta Fed</th><th>Riesgo recesión</th><th>Régimen</th></tr>
+      <tr><td><strong>$80</strong></td><td class="neu">Flat / +1%</td><td class="neu">+0.2pp</td><td>Puede bajar</td><td class="up">15%</td><td><span class="badge badge-g">Soft landing</span></td></tr>
+      <tr><td><strong>$90</strong></td><td class="dn">-3% / -5%</td><td class="dn">+0.6pp</td><td>On hold más tiempo</td><td class="neu">25%</td><td><span class="badge badge-g">Cautious growth</span></td></tr>
+      <tr><td><strong>$100</strong></td><td class="dn">-6% / -10%</td><td class="dn">+1.1pp</td><td>Riesgo de subir</td><td class="dn">38%</td><td><span class="badge badge-y">Stagflation risk</span></td></tr>
+      <tr><td><strong>$110</strong></td><td class="dn">-10% / -15%</td><td class="dn">+1.6pp</td><td>No puede bajar, puede subir</td><td class="dn">52%</td><td><span class="badge badge-r">Stagflation</span></td></tr>
+      <tr><td><strong>$120</strong></td><td class="dn">-14% / -20%</td><td class="dn">+2.1pp</td><td>Atrapada</td><td class="dn">65%</td><td><span class="badge badge-r">Recesión probable</span></td></tr>
+      <tr><td><strong>$140+</strong></td><td class="dn">-20% / -35%</td><td class="dn">+3.0pp+</td><td>Crisis mode</td><td class="dn">80%+</td><td><span class="badge badge-r">Hard recession</span></td></tr>
+    </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Cascada de commodities — impacto inflacionario a $100+ WTI</div>
+    <div style="overflow-x:auto">
+    <table>
+      <tr><th>Commodity / Sector</th><th>Linkage al petróleo</th><th>Movimiento esperado</th><th>Impacto CPI</th></tr>
+      <tr><td>Natural gas (Henry Hub)</td><td>Directo / correlacionado</td><td class="dn">+25-40%</td><td>+0.4pp</td></tr>
+      <tr><td>Nafta (pump price)</td><td>Refinería directa</td><td class="dn">+$0.60-0.90/gal</td><td>+0.5pp</td></tr>
+      <tr><td>Agrícolas (trigo, maíz)</td><td>Fertilizantes, flete</td><td class="dn">+10-20%</td><td>+0.3pp</td></tr>
+      <tr><td>Flete / shipping</td><td>Fuel surcharges</td><td class="dn">+15-30%</td><td>+0.2pp</td></tr>
+      <tr><td>Químicos / plásticos</td><td>Feedstock directo</td><td class="dn">+8-15%</td><td>+0.1pp</td></tr>
+      <tr><td>Tarifas aéreas</td><td>Jet fuel ~30% del costo</td><td class="dn">+12-25%</td><td>+0.1pp</td></tr>
+      <tr><td>Gold</td><td>Hedge de inflación</td><td class="up">+5-15%</td><td>—</td></tr>
+      <tr><td>Copper</td><td>Expectativas de crecimiento</td><td class="dn">-5-10%</td><td>—</td></tr>
+    </table>
+    </div>
+    <div style="font-size:11px;color:var(--text2);margin-top:8px">Impacto CPI adicional estimado a $100 WTI: <strong>+1.5pp a +1.8pp</strong> en 6 meses. CPI core podría re-acelerar a 4.5-5%.</div>
+  </div>
+</div>
+
+<!-- ===== FED ===== -->
+<div id="s-fed" class="sec">
+  <div class="abox ab">
+    <strong>Clarificación QE/QT:</strong> La Fed hizo QE activo desde 2020 hasta marzo 2022 (compra de bonos = expansión de balance $4T → $9T). Desde junio 2022 está en QT (no renueva vencimientos). Desde junio 2024 desaceleró el ritmo de $95B/mes a $60B/mes — pero sigue siendo QT. Balance actual: ~$7.1T. No hay QE en curso.
+  </div>
+  <div class="card">
+    <div class="card-title">Ciclo de tasas Fed — contexto histórico</div>
+    <div class="leg">
+      <span><span class="ld" style="background:#378ADD"></span>Fed Funds Rate</span>
+      <span><span class="ld" style="background:#EF9F27"></span>CPI YoY (estimado)</span>
+    </div>
+    <div class="chart-wrap" style="height:260px"><canvas id="fedChart"></canvas></div>
+  </div>
+  <div class="row2">
+    <div class="card">
+      <div class="card-title">Matriz del dilema Fed</div>
+      <table>
+        <tr><th>Escenario</th><th>Inflación</th><th>Crecim.</th><th>Acción Fed</th><th>S&amp;P</th></tr>
+        <tr><td><span class="badge badge-g">Goldilocks</span></td><td>Bajando</td><td>Estable</td><td>Baja tasas</td><td class="up">+10-15%</td></tr>
+        <tr><td><span class="badge badge-y">Stagflación</span></td><td>Subiendo</td><td>Frenando</td><td>Atrapada</td><td class="dn">-10-20%</td></tr>
+        <tr><td><span class="badge badge-r">Hard landing</span></td><td>Alta</td><td>Contrae</td><td>Baja tarde</td><td class="dn">-25-40%</td></tr>
+        <tr><td><span class="badge badge-y">Reflación</span></td><td>Subiendo</td><td>Fuerte</td><td>Sube de nuevo</td><td class="dn">-5-15%</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title">Postura Fed actual — datos clave</div>
+      <table>
+        <tr><th>Métrica</th><th>Valor</th><th>Contexto histórico</th></tr>
+        <tr><td>Fed Funds</td><td>4.25%</td><td>Restrictivo vs 2.5% neutral</td></tr>
+        <tr><td>Discount Rate</td><td>4.50%</td><td>+25bps sobre FFR</td></tr>
+        <tr><td>Tasa real</td><td>+0.85%</td><td>Positiva = frena economía</td></tr>
+        <tr><td>QT pace</td><td>$60B/mes</td><td>Removiendo liquidez</td></tr>
+        <tr><td>Dot plot 2026</td><td>2 bajadas</td><td>Mercado pricéa lo mismo</td></tr>
+        <tr><td>Neutral rate est.</td><td>2.5-3.0%</td><td>Aún lejos del neutral</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="abox ay">
+    <strong>Insight clave:</strong> La Fed está esencialmente atrapada. Si el oil va a $110+, el CPI core se re-acelera a ~4.5%. No puede bajar tasas sin validar la inflación. No puede subir en una desaceleración sin generar hard landing. Este es el escenario 1970s que todo macro quant teme. Las únicas salidas: (1) el shock de oil revierte rápido, (2) la destrucción de demanda baja sola la inflación, (3) la Fed acepta inflación sobre target y baja de todos modos — el dólar se hundiría.
+  </div>
+</div>
+
+<!-- ===== RECESSION ===== -->
+<div id="s-recession" class="sec">
+  <div class="card">
+    <div class="card-title">Scorecard de riesgo de recesión — horizonte 12 meses</div>
+    <div class="ig" id="recessionIndicators"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Probabilidad de recesión compuesta — trayectoria 2026</div>
+    <div class="chart-wrap" style="height:230px"><canvas id="recChart"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Leading indicators — tablero completo</div>
+    <div style="overflow-x:auto">
+    <table>
+      <tr><th>Indicador</th><th>Actual</th><th>6m atrás</th><th>Tendencia</th><th>Señal de recesión</th></tr>
+      <tr><td>Yield curve (2s10s)</td><td>+18bps</td><td>-42bps</td><td class="up">Empinando</td><td><span class="badge badge-y">Ojo — re-empinamiento post-inversión es históricamente bajista</span></td></tr>
+      <tr><td>ISM Manufacturing PMI</td><td>47.8</td><td>48.4</td><td class="dn">Contrayendo</td><td><span class="badge badge-r">Bajo 50 = contracción</span></td></tr>
+      <tr><td>ISM Services PMI</td><td>52.1</td><td>53.8</td><td class="dn">Frenando</td><td><span class="badge badge-y">Aún expansivo pero desacelerando</span></td></tr>
+      <tr><td>Initial jobless claims</td><td>228K</td><td>215K</td><td class="dn">Subiendo</td><td><span class="badge badge-y">Subiendo lento — vigilar 260K</span></td></tr>
+      <tr><td>Consumer confidence (CB)</td><td>98.2</td><td>105.1</td><td class="dn">Cayendo</td><td><span class="badge badge-y">Gas price shock impactando</span></td></tr>
+      <tr><td>Retail sales (ex-autos)</td><td>+0.1% MoM</td><td>+0.4%</td><td class="dn">Estancando</td><td><span class="badge badge-y">Perdiendo momentum</span></td></tr>
+      <tr><td>Building permits</td><td>-8% YoY</td><td>-3% YoY</td><td class="dn">Cayendo</td><td><span class="badge badge-r">Housing como indicador adelantado</span></td></tr>
+      <tr><td>M2 money supply (YoY)</td><td>+2.1%</td><td>+3.4%</td><td class="dn">Desacelerando</td><td><span class="badge badge-y">Históricamente lidera desaceleración</span></td></tr>
+      <tr><td>Credit card delinquencies</td><td>3.2%</td><td>2.8%</td><td class="dn">Subiendo</td><td><span class="badge badge-r">Señal de stress del consumidor</span></td></tr>
+      <tr><td>CEO confidence index</td><td>42</td><td>49</td><td class="dn">Pesimista</td><td><span class="badge badge-r">Bajo 50 = capex bearish</span></td></tr>
+    </table>
+    </div>
+  </div>
+  <div class="abox ay">
+    <strong>Bottom line:</strong> No estamos en recesión hoy. Pero 6 de 10 indicadores líderes están en amarillo o rojo. El riesgo clave: oil a $110+ por 3+ meses sería suficiente para tirar la economía de desaceleración a contracción. Los dos tripwires más claros: jobless claims cruzando 260K e ISM Services cayendo bajo 50.
+  </div>
+</div>
+
+<!-- ===== HISTORY ===== -->
+<div id="s-history" class="sec">
+  <div class="card">
+    <div class="card-title">Episodios históricos de shocks de petróleo — qué pasó después</div>
+    <div class="timeline">
+      <div class="tli"><div class="tld red"></div>
+        <div class="tly">1973-74 — OPEC Embargo</div>
+        <div class="tlt">Oil +300% &mdash; S&amp;P -48%</div>
+        <div class="tld2">Embargo árabe desató estanflación. Fed bajo Burns mantuvo tasas demasiado bajas. CPI pico 12%. S&amp;P cayó 48% peak-to-trough. GDP -0.5%. Caso textbook de stagflation. Gold +70%. Lección: shock geopolítico de oferta + Fed acomodaticia = peor outcome posible.</div>
+      </div>
+      <div class="tli"><div class="tld red"></div>
+        <div class="tly">1979-80 — Revolución Iraní + Guerra Irán-Irak</div>
+        <div class="tlt">Oil +150% &mdash; Volcker shock: tasas al 20%</div>
+        <div class="tld2">Revolución iraní cortó 4M bbl/día. CPI llegó a 14.8%. Volcker subió el Fed Funds a 20%. Indujo recesión profunda 1981-82. S&amp;P cayó 27%. DXY se disparó. Bonos destruidos. Lección: el único antídoto para inflación de oil enquistada es dolor extremo de tasas.</div>
+      </div>
+      <div class="tli"><div class="tld yellow"></div>
+        <div class="tly">1990 — Guerra del Golfo (Iraq invade Kuwait)</div>
+        <div class="tlt">Oil +120% &mdash; S&amp;P -20% luego recuperación rápida</div>
+        <div class="tld2">Oil se duplicó de $17 a $36 en 3 meses. S&amp;P cayó 20%. La Fed pausó. La guerra se resolvió rápido (100 horas de guerra terrestre). Oil revirtió completamente. Recesión fue leve (1990-91, -1.4% GDP). S&amp;P recuperó todo en 9 meses. Lección: si el conflicto se resuelve rápido, el mercado rebota. La duración es clave.</div>
+      </div>
+      <div class="tli"><div class="tld yellow"></div>
+        <div class="tly">2003 — Guerra de Iraq</div>
+        <div class="tlt">Oil +50% pre-guerra, luego plano &mdash; S&amp;P +25% en 12 meses</div>
+        <div class="tld2">La incertidumbre pre-guerra llevó el oil a $38. Una vez iniciada la guerra, el oil cayó y el S&amp;P subió 25% en 12 meses. Inflación contenida. Fed mantuvo tasas en 1%. Diferencia vs hoy: tasas de partida cercanas a cero, inflación baja. Lección: la prima de miedo geopolítico puede revertir violentamente una vez que el riesgo se pricéa.</div>
+      </div>
+      <div class="tli"><div class="tld red"></div>
+        <div class="tly">2007-08 — Spike de oil + crisis financiera</div>
+        <div class="tlt">WTI a $147 &mdash; S&amp;P -57%</div>
+        <div class="tld2">Oil llegó a su máximo histórico de $147 en julio 2008, sumándose al stress de la crisis financiera. El consumidor aplastado por gas + housing simultáneamente. CPI llegó al 5.6%. Fed bajaba tasas en medio de inflación de commodities. S&amp;P perdió 57% peak-to-trough. Lección: shock de oil combinado con leverage financiero = evento sistémico.</div>
+      </div>
+      <div class="tli"><div class="tld yellow"></div>
+        <div class="tly">2022 — Rusia-Ucrania + inflación post-COVID</div>
+        <div class="tlt">WTI a $130 &mdash; S&amp;P -25%</div>
+        <div class="tld2">Invasión rusa llevó WTI a $130. Combinado con inflación de supply chains post-COVID. Fed fue forzada al ciclo de suba más agresivo desde los 80s (+525bps). S&amp;P cayó 25% en 2022. Pero la economía evitó la recesión (GDP positivo). Inflación pico 9.1%. Lección: un mercado laboral fuerte puede absorber el shock de oil mejor de lo esperado si la demanda se mantiene.</div>
+      </div>
+      <div class="tli"><div class="tld green"></div>
+        <div class="tly">2026 — Conflicto USA-Irán (actual)</div>
+        <div class="tlt">WTI +18% hasta ahora &mdash; outcome TBD</div>
+        <div class="tld2">Riesgo de disrupción del Estrecho de Ormuz — 20% del suministro global de oil transita por allí. Condiciones de partida: Fed en 4.25% (restrictiva), inflación pegajosa en 3.4%, mercado laboral aún sólido. Analogía más cercana: Guerra del Golfo 1990 SI el conflicto se contiene. Escenario más peligroso: conflicto prolongado bloqueando Ormuz — más parecido al analog 1973/1979.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== DXY ===== -->
+<div id="s-dxy" class="sec">
+  <div class="card">
+    <div class="card-title">DXY Dollar Index — dinámica y sustentabilidad</div>
+    <div class="leg">
+      <span><span class="ld" style="background:#378ADD"></span>DXY</span>
+      <span><span class="ld" style="background:#EF9F27"></span>WTI (normalizado)</span>
+    </div>
+    <div class="chart-wrap" style="height:250px"><canvas id="dxyChart"></canvas></div>
+  </div>
+  <div class="row2">
+    <div class="card">
+      <div class="card-title">Por qué el DXY está elevado hoy</div>
+      <table>
+        <tr><th>Driver</th><th>Fuerza</th><th>Duración</th></tr>
+        <tr><td>US tasas aún las más altas del G10</td><td class="up">Fuerte</td><td>6-12 meses</td></tr>
+        <tr><td>Flight to safety / USD reserva global</td><td class="up">Fuerte</td><td>Duración conflicto</td></tr>
+        <tr><td>USA productor de shale — menos presión BoP</td><td class="up">Estructural</td><td>Largo plazo</td></tr>
+        <tr><td>Capital inflows a activos americanos</td><td class="up">Moderado</td><td>3-6 meses</td></tr>
+        <tr><td>De-dolarización (BRICS)</td><td class="dn">Headwind</td><td>Multi-año</td></tr>
+        <tr><td>Twin deficits (fiscal + comercial)</td><td class="dn">Headwind</td><td>Estructural</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title">Escenarios DXY — 12 meses</div>
+      <table>
+        <tr><th>Escenario</th><th>DXY target</th><th>Trigger</th></tr>
+        <tr><td><span class="badge badge-r">Bull dólar</span></td><td>108-112</td><td>Fed holds/sube; risk-off se profundiza</td></tr>
+        <tr><td><span class="badge badge-y">Base case</span></td><td>100-106</td><td>Fed on hold; conflicto contenido</td></tr>
+        <tr><td><span class="badge badge-g">Bear dólar</span></td><td>92-98</td><td>Fed baja; shock de oil revierte</td></tr>
+        <tr><td><span class="badge badge-r">Crash</span></td><td>Bajo 88</td><td>Crisis de deuda o pánico estanflacionario</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">La paradoja DXY-Oil y métricas adicionales del quant</div>
+    <div class="abox ay" style="margin-bottom:12px">
+      <strong>La paradoja del dólar:</strong> El oil se pricéa en USD. Cuando el dólar es fuerte, el oil se encarece para el resto del mundo — lo que reduce la demanda global. PERO: si el oil sube por disrupción de oferta (no demanda) Y simultáneamente el dólar se fortalece por safe-haven flows, los mercados emergentes reciben un doble golpe (más USD por el oil Y sus monedas se debilitan). Contractivo para el crecimiento global.
+    </div>
+    <table>
+      <tr><th>Indicador</th><th>Qué te dice</th><th>Señal actual</th></tr>
+      <tr><td>TIPS breakevens (5Y5Y)</td><td>Expectativas de inflación largo plazo</td><td class="dn">2.6% — subiendo</td></tr>
+      <tr><td>Citi Economic Surprise Index</td><td>Datos vs consenso</td><td class="dn">Territorio negativo</td></tr>
+      <tr><td>Copper/Gold ratio</td><td>Crecimiento vs demanda de seguridad</td><td class="dn">Cayendo = risk-off</td></tr>
+      <tr><td>TED spread</td><td>Stress del sistema bancario</td><td class="neu">Elevado pero estable</td></tr>
+      <tr><td>OVX (oil volatility)</td><td>Incertidumbre implícita en oil</td><td class="dn">42 — muy elevado</td></tr>
+      <tr><td>EM currency stress index</td><td>Riesgo de contagio global</td><td class="dn">Elevado (TRY, BRL débiles)</td></tr>
+      <tr><td>PCE deflator core (6mo ann.)</td><td>Medida real de inflación de la Fed</td><td class="dn">3.6% — persistente</td></tr>
+      <tr><td>BofA Bull/Bear indicator</td><td>Sentimiento contrarian</td><td class="dn">2.1 — extreme fear</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="footer">
+  Macro Strategy Dashboard — Quant Research Desk &nbsp;|&nbsp; Actualizado marzo 2026 &nbsp;|&nbsp; Solo para uso informativo. No constituye asesoramiento de inversión.
+</div>
+</div>
+
+<script>
+var charts = {};
+
+function showTab(id, btn) {
+  document.querySelectorAll('.sec').forEach(s => s.classList.remove('on'));
+  document.querySelectorAll('.ntab').forEach(t => t.classList.remove('on'));
+  document.getElementById('s-' + id).classList.add('on');
+  btn.classList.add('on');
+  if (id === 'correlation' && !charts.corr) buildCorrCharts();
+  if (id === 'scenarios' && !charts.scen) { buildScenChart(); updateScenario(95); }
+  if (id === 'fed' && !charts.fed) buildFedChart();
+  if (id === 'recession' && !charts.rec) buildRecChart();
+  if (id === 'dxy' && !charts.dxy) buildDxyChart();
+}
+
+function buildCorrCharts() {
+  charts.corr = new Chart(document.getElementById('corrChart'), {
+    type: 'bar',
+    data: {
+      labels: ['30d','60d','90d','6mo','12mo'],
+      datasets: [
+        {label:'S&P 500', data:[-2.1,-3.0,-3.8,-5.1,-6.2], backgroundColor:'#E24B4A', borderRadius:3},
+        {label:'Nasdaq',  data:[-3.4,-4.8,-5.2,-7.1,-9.3], backgroundColor:'#378ADD', borderRadius:3},
+        {label:'Dow',     data:[-1.6,-2.3,-2.9,-4.0,-4.8], backgroundColor:'#1D9E75', borderRadius:3},
+        {label:'Russell', data:[-2.8,-3.9,-4.1,-5.8,-7.1], backgroundColor:'#EF9F27', borderRadius:3}
+      ]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        y:{ticks:{callback:v=>v+'%', color:'#888780'}, grid:{color:'rgba(136,135,128,0.15)'}, border:{dash:[3,3]}},
+        x:{ticks:{color:'#888780'}, grid:{display:false}}
+      }
+    }
+  });
+
+  charts.sector = new Chart(document.getElementById('sectorChart'), {
+    type:'bar', indexAxis:'y',
+    data:{
+      labels:['Energy (XLE)','Utilities (XLU)','Healthcare (XLV)','Consumer Staples (XLP)','Industrials (XLI)','Materials (XLB)','Financials (XLF)','Technology (XLK)','Consumer Disc. (XLY)','Real Estate (XLRE)'],
+      datasets:[{
+        label:'Retorno 90d (avg oil shocks)',
+        data:[14.3,3.1,2.8,1.9,-2.1,-3.4,-5.8,-8.2,-9.7,-11.3],
+        backgroundColor: function(ctx){ return ctx.raw >= 0 ? '#1D9E75' : '#E24B4A'; },
+        borderRadius:3
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        x:{ticks:{callback:v=>v+'%', color:'#888780'}, grid:{color:'rgba(136,135,128,0.15)'}, border:{dash:[3,3]}},
+        y:{ticks:{color:'#888780', font:{size:11}}, grid:{display:false}}
+      }
+    }
+  });
+}
+
+function updateScenario(val) {
+  val = parseInt(val);
+  document.getElementById('oilVal').textContent = '$' + val;
+  var base = 80, diff = val - base;
+  var spI  = -(diff * 0.12).toFixed(1);
+  var ndqI = -(diff * 0.18).toFixed(1);
+  var cpiI = (diff * 0.025).toFixed(2);
+  var rec  = Math.min(85, Math.max(10, 15 + diff * 0.65)).toFixed(0);
+  var xle  = (diff * 0.25).toFixed(1);
+  var cpiCore = (3.4 + parseFloat(cpiI) * 0.6).toFixed(1);
+  var regime  = val<85?'Goldilocks':val<95?'Cautious growth':val<110?'Stagflation risk':val<125?'Stagflation':'Hard recession';
+  var rcol    = val<85?'#1D9E75':val<95?'#EF9F27':'#E24B4A';
+
+  document.getElementById('scenarioCards').innerHTML = `
+    <div class="sc"><div class="sc-label">WTI Target</div><div class="sc-price" style="color:#EF9F27">$${val}/bbl</div>
+      <div class="sc-row"><span>vs base ($80)</span><span style="color:${val>80?'#E24B4A':'#1D9E75'}">${val>80?'+':''}$${val-80}</span></div></div>
+    <div class="sc"><div class="sc-label">S&P 500 est. (90d)</div><div class="sc-price" style="color:#E24B4A">${spI}%</div>
+      <div class="sc-row"><span>Nasdaq est.</span><span style="color:#E24B4A">${ndqI}%</span></div></div>
+    <div class="sc"><div class="sc-label">CPI adicional</div><div class="sc-price" style="color:#E24B4A">+${cpiI}pp</div>
+      <div class="sc-row"><span>Core CPI est.</span><span style="color:#E24B4A">~${cpiCore}%</span></div></div>
+    <div class="sc"><div class="sc-label">Recesión prob.</div><div class="sc-price" style="color:${rec>50?'#E24B4A':'#EF9F27'}">${rec}%</div>
+      <div class="sc-row"><span>Régimen</span><span style="color:${rcol}">${regime}</span></div></div>
+    <div class="sc"><div class="sc-label">Energy (XLE)</div><div class="sc-price" style="color:#1D9E75">+${xle}%</div>
+      <div class="sc-row"><span>Mejor sector</span><span style="color:#1D9E75">Long XLE</span></div></div>`;
+
+  if (charts.scen) charts.scen.destroy();
+  var levels = [70,80,85,90,95,100,105,110,120,130,140,150];
+  var spVals = levels.map(l => (-(((l-80)*0.12))).toFixed(1));
+  var bgColors = levels.map(l => l === val ? '#378ADD' : l < 95 ? '#B5D4F4' : '#F7C1C1');
+  charts.scen = new Chart(document.getElementById('scenChart'), {
+    type:'bar',
+    data:{ labels: levels.map(l=>'$'+l), datasets:[{label:'S&P impacto 90d', data:spVals, backgroundColor:bgColors, borderRadius:3}] },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        y:{ticks:{callback:v=>v+'%', color:'#888780'}, grid:{color:'rgba(136,135,128,0.15)'}, border:{dash:[3,3]}},
+        x:{ticks:{color:'#888780', font:{size:11}}, grid:{display:false}}
+      }
+    }
+  });
+}
+function buildScenChart(){ updateScenario(95); }
+
+function buildFedChart() {
+  var years = ['2000','2001','2002','2003','2004','2005','2006','2007','2008','2009','2010','2011','2012','2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024','2025','2026'];
+  var ffr   = [6.5,3.5,1.75,1.0,2.25,4.0,5.25,4.5,0.25,0.25,0.25,0.25,0.25,0.25,0.25,0.5,0.66,1.5,2.5,1.75,0.25,0.25,3.5,5.33,5.25,4.5,4.25];
+  var cpi   = [3.4,2.8,1.6,2.3,2.7,3.4,3.2,2.8,3.8,0.4,1.6,3.1,2.1,1.5,0.8,0.7,2.1,2.1,2.4,2.3,1.2,4.7,8.0,4.1,3.1,2.9,3.4];
+  charts.fed = new Chart(document.getElementById('fedChart'), {
+    type:'line',
+    data:{ labels:years, datasets:[
+      {label:'Fed Funds Rate', data:ffr, borderColor:'#378ADD', backgroundColor:'rgba(55,138,221,0.08)', fill:true, tension:0.4, pointRadius:2},
+      {label:'CPI YoY',       data:cpi, borderColor:'#EF9F27', fill:false, tension:0.4, pointRadius:2, borderDash:[4,3]}
+    ]},
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        y:{ticks:{callback:v=>v+'%', color:'#888780'}, grid:{color:'rgba(136,135,128,0.15)'}, border:{dash:[3,3]}},
+        x:{ticks:{color:'#888780', maxRotation:45, autoSkip:true, maxTicksLimit:14}, grid:{display:false}}
+      }
+    }
+  });
+}
+
+function buildRecChart() {
+  var indicators = [
+    {name:'Yield curve (2s10s)', val:'+18bps', signal:55, desc:'Re-empinamiento post-inversión'},
+    {name:'ISM Manufacturing',   val:'47.8',   signal:70, desc:'Bajo 50 = contracción'},
+    {name:'LEI Index',           val:'-0.3% MoM', signal:72, desc:'6 caídas consecutivas'},
+    {name:'Initial jobless claims',val:'228K', signal:40, desc:'Subiendo pero no alarmante'},
+    {name:'Consumer confidence', val:'98.2',   signal:58, desc:'Gas prices golpeando'},
+    {name:'Credit spreads (HY)', val:'+385bps',signal:65, desc:'Zona de stress ensanchando'},
+    {name:'Building permits',    val:'-8% YoY',signal:68, desc:'Housing leading indicator'},
+    {name:'Real retail sales',   val:'+0.1%',  signal:45, desc:'Cerca de velocidad de estancamiento'},
+  ];
+  document.getElementById('recessionIndicators').innerHTML = indicators.map(i => `
+    <div class="ic">
+      <div class="in">${i.name}</div>
+      <div class="iv" style="color:${i.signal>65?'#E24B4A':i.signal>45?'#EF9F27':'#1D9E75'}">${i.val}</div>
+      <div class="is">${i.desc}</div>
+      <div class="rb"><div class="rf" style="width:${i.signal}%;background:${i.signal>65?'#E24B4A':i.signal>45?'#EF9F27':'#1D9E75'}"></div></div>
+    </div>`).join('');
+
+  charts.rec = new Chart(document.getElementById('recChart'), {
+    type:'line',
+    data:{ labels:['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'],
+      datasets:[
+        {label:'Prob. recesión %', data:[28,30,32,34,35,36,37,38,40,42,44,45], borderColor:'#E24B4A', backgroundColor:'rgba(226,75,74,0.08)', fill:true, tension:0.4, pointRadius:3},
+        {label:'Umbral crítico',   data:[50,50,50,50,50,50,50,50,50,50,50,50], borderColor:'#EF9F27', borderDash:[5,4], borderWidth:1.5, pointRadius:0}
+      ]},
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        y:{min:0, max:100, ticks:{callback:v=>v+'%', color:'#888780'}, grid:{color:'rgba(136,135,128,0.15)'}, border:{dash:[3,3]}},
+        x:{ticks:{color:'#888780'}, grid:{display:false}}
+      }
+    }
+  });
+}
+
+function buildDxyChart() {
+  charts.dxy = new Chart(document.getElementById('dxyChart'), {
+    type:'line',
+    data:{ labels:['2020','2021 Q1','2021 Q3','2022 Q1','2022 Q3','2023 Q1','2023 Q3','2024 Q1','2024 Q3','2025 Q1','2025 Q3','2026 Q1'],
+      datasets:[
+        {label:'DXY',         data:[96,91,93,99,113,104,106,104,101,107,103,104.8], borderColor:'#378ADD', tension:0.4, pointRadius:2, yAxisID:'y'},
+        {label:'WTI (norm.)', data:[45,55,70,95,88,75,90,78,68,82,75,94],           borderColor:'#EF9F27', tension:0.4, pointRadius:2, borderDash:[4,3], yAxisID:'y2'}
+      ]},
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        y:  {position:'left',  ticks:{color:'#378ADD'},                          grid:{color:'rgba(136,135,128,0.15)'}, border:{dash:[3,3]}},
+        y2: {position:'right', ticks:{color:'#EF9F27', callback:v=>'$'+v},       grid:{display:false}}
+      }
+    }
+  });
+}
+</script>
+</body>
+</html>
